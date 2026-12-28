@@ -35,8 +35,8 @@ export const MOTION_EASES = {
 };
 
 export const LENIS_CONFIG = {
-  lerp: 0.12,
+  lerp: 0.09,
   smoothWheel: true,
-  wheelMultiplier: 1.0,
+  wheelMultiplier: 0.95,
   touchMultiplier: 1.0,
 } as const;

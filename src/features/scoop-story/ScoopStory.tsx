@@ -52,7 +52,9 @@ const STAGES: ConeStage[] = [
 ];
 
 const TOTAL_FRAMES = 192;
-const MAX_CACHE_RADIUS = 30;
+const MAX_CACHE_SIZE = 72;
+const MAX_CONCURRENT_FETCHES = 8;
+const KEY_FRAMES = [0, 24, 48, 72, 96, 128, 151, 172, 191];
 
 function getStageForFrame(frame: number): number {
   if (frame < 48) return 0;
@@ -258,15 +260,20 @@ export default function ScoopStory() {
   const scheduleRef = useRef<() => void>(() => {});
 
   const paintAndPreload = useCallback(() => {
-    if (!isActiveRef.current) return;
     const target = targetFrameRef.current;
     const cache = cacheRef.current;
     const pending = pendingRef.current;
     const failed = failedRef.current;
 
+    // 1. Always keep timeline, description & floating accents synced immediately
+    syncVisualsToFrame(target);
+
+    // 2. Draw exact cached frame or nearest cached fallback (never blank)
     const exactImg = cache.get(target);
-    if (exactImg && lastDrawnFrameRef.current !== target) {
-      drawFrameToCanvas(exactImg, target);
+    if (exactImg) {
+      if (lastDrawnFrameRef.current !== target) {
+        drawFrameToCanvas(exactImg, target);
+      }
     } else if (lastDrawnFrameRef.current !== target) {
       let best = -1;
       let bestDist = Infinity;
@@ -288,62 +295,86 @@ export default function ScoopStory() {
       }
     }
 
-    for (const k of cache.keys()) {
-      if (Math.abs(k - target) > MAX_CACHE_RADIUS) {
+    // 3. Bounded LRU-by-distance eviction (preserves keyframes & avoids clearing on exit)
+    if (cache.size > MAX_CACHE_SIZE) {
+      const candidates = Array.from(cache.keys())
+        .filter((k) => !KEY_FRAMES.includes(k))
+        .sort((a, b) => Math.abs(b - target) - Math.abs(a - target));
+      let toRemove = cache.size - MAX_CACHE_SIZE;
+      for (const k of candidates) {
+        if (toRemove <= 0) break;
         cache.delete(k);
+        toRemove--;
       }
     }
 
+    // 4. Priority queue: current target -> upcoming direction -> keyframes -> reverse lookahead
     const queue: number[] = [target];
     if (!prefersReduced) {
       const dir = dirRef.current || 1;
-      for (let i = 1; i <= 12; i++) {
+      for (const kf of KEY_FRAMES) {
+        if (kf !== target) queue.push(kf);
+      }
+      for (let i = 1; i <= 16; i++) {
         queue.push(target + i * dir);
-        if (i <= 4) queue.push(target - i * dir);
+        if (i <= 6) queue.push(target - i * dir);
       }
     }
 
     for (const k of queue) {
-      if (pending.size >= 6) break;
+      if (pending.size >= MAX_CONCURRENT_FETCHES) {
+        // Always allow the exact current target frame to bypass the soft cap
+        if (k !== target) break;
+      }
       if (k < 0 || k >= TOTAL_FRAMES || cache.has(k) || pending.has(k) || failed.has(k)) {
         continue;
       }
       pending.add(k);
       const im = new window.Image();
-      im.onload = () => {
+      im.decoding = "async";
+      const finalize = () => {
         pending.delete(k);
-        if (Math.abs(k - targetFrameRef.current) <= MAX_CACHE_RADIUS) {
-          cache.set(k, im);
-        }
+        cache.set(k, im);
         if (
-          isActiveRef.current &&
-          (lastDrawnFrameRef.current < 0 ||
-            Math.abs(k - targetFrameRef.current) <=
-              Math.abs(lastDrawnFrameRef.current - targetFrameRef.current))
+          k === targetFrameRef.current ||
+          lastDrawnFrameRef.current < 0 ||
+          Math.abs(k - targetFrameRef.current) <
+            Math.abs(lastDrawnFrameRef.current - targetFrameRef.current)
         ) {
           scheduleRef.current();
+        }
+      };
+      im.onload = () => {
+        if (typeof im.decode === "function") {
+          im.decode().then(finalize).catch(finalize);
+        } else {
+          finalize();
         }
       };
       im.onerror = () => {
         pending.delete(k);
         failed.add(k);
-        scheduleRef.current();
       };
       im.src = `/smile/${String(k).padStart(3, "0")}.webp`;
     }
-  }, [drawFrameToCanvas, prefersReduced]);
+  }, [drawFrameToCanvas, prefersReduced, syncVisualsToFrame]);
 
   const updateFrameFromScroll = useCallback(() => {
     rafRef.current = 0;
-    if (!isActiveRef.current) return;
-
     const track = trackRef.current;
     const stage = stageRef.current;
     if (!track || !stage) return;
 
+    const rect = track.getBoundingClientRect();
+    const vh = window.innerHeight || 800;
+    // Skip work only when clearly far away, without fragile IO gating
+    if (!isActiveRef.current && (rect.bottom < -900 || rect.top > vh + 900)) {
+      return;
+    }
+
     let nextTarget = manualFrame;
-    if (!prefersReduced && window.innerHeight > 480) {
-      const y = track.getBoundingClientRect().top - stageTopRef.current;
+    if (!prefersReduced && vh > 480) {
+      const y = rect.top - stageTopRef.current;
       const scrollSpan = Math.max(1, track.offsetHeight - stage.offsetHeight);
       const progress = clamp01(-y / scrollSpan);
       nextTarget = Math.round((TOTAL_FRAMES - 1) * progress);
@@ -357,7 +388,7 @@ export default function ScoopStory() {
   }, [manualFrame, paintAndPreload, prefersReduced]);
 
   const scheduleUpdate = useCallback(() => {
-    if (!rafRef.current && isActiveRef.current) {
+    if (!rafRef.current) {
       rafRef.current = window.requestAnimationFrame(updateFrameFromScroll);
     }
   }, [updateFrameFromScroll]);
@@ -373,42 +404,52 @@ export default function ScoopStory() {
       if (stageRef.current) {
         stageTopRef.current = parseFloat(getComputedStyle(stageRef.current).top) || 68;
       }
-      if (lastDrawnFrameRef.current >= 0) {
-        syncVisualsToFrame(lastDrawnFrameRef.current);
-      }
+      scheduleUpdate();
     };
     onMq();
     mq.addEventListener("change", onMq);
     window.addEventListener("resize", onMq, { passive: true });
+    let alive = true;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!alive || !stageRef.current) return;
+        stageTopRef.current = parseFloat(getComputedStyle(stageRef.current).top) || 68;
+        scheduleUpdate();
+      });
+    }
     return () => {
+      alive = false;
       mq.removeEventListener("change", onMq);
       window.removeEventListener("resize", onMq);
     };
-  }, [syncVisualsToFrame]);
+  }, [scheduleUpdate]);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
-    const cache = cacheRef.current;
     const obs = new IntersectionObserver(
       ([entry]) => {
         isActiveRef.current = Boolean(entry?.isIntersecting);
         if (isActiveRef.current) {
           scheduleUpdate();
-        } else {
-          cache.clear();
         }
       },
-      { rootMargin: "400px 0px" }
+      { rootMargin: "900px 0px" }
     );
     obs.observe(track);
 
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });
+    const lenis = getLenisInstance();
+    lenis?.on("scroll", scheduleUpdate);
+
+    // Paint initial frame immediately on mount
+    scheduleUpdate();
 
     return () => {
       obs.disconnect();
+      lenis?.off("scroll", scheduleUpdate);
       if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
@@ -416,7 +457,7 @@ export default function ScoopStory() {
   }, [scheduleUpdate]);
 
   useEffect(() => {
-    if (isActiveRef.current) scheduleUpdate();
+    scheduleUpdate();
   }, [manualFrame, prefersReduced, scheduleUpdate]);
 
   const handleStageClick = (stage: ConeStage) => {

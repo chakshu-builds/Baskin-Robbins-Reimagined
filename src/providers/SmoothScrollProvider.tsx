@@ -46,7 +46,7 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
 
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(500, 33);
+    gsap.ticker.lagSmoothing(0);
 
     const handleVisibility = () => {
       if (!document.hidden) {
