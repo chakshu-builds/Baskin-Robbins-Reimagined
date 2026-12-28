@@ -252,15 +252,17 @@ export function SignatureFlavoursSection() {
       const nextNext = SIGNATURE_FLAVOURS[(normalized + 1) % totalCount];
       const nextPrev = SIGNATURE_FLAVOURS[(normalized - 1 + totalCount) % totalCount];
 
-      const paths = [
-        next.scoop,
+      // Block transition ONLY on the active incoming scoop; preload neighbours & ingredients in background
+      await preloadAndDecode(next.scoop);
+      if (ticket !== ticketRef.current) return;
+
+      [
         nextPrev.scoop,
         nextNext.scoop,
         ...next.ingredients.map((ing) => ing.src),
-      ];
-
-      await Promise.all(paths.map((p) => preloadAndDecode(p)));
-      if (ticket !== ticketRef.current) return;
+      ].forEach((p) => {
+        void preloadAndDecode(p);
+      });
 
       activeIndexRef.current = normalized;
       setActiveIndex(normalized);
@@ -502,7 +504,7 @@ export function SignatureFlavoursSection() {
               alt=""
               fill
               quality={95}
-              sizes="(max-width: 900px) 36vw, 27vw"
+              sizes="(max-width: 767px) 32vw, (max-width: 900px) 36vw, 27vw"
               className="pointer-events-none object-contain"
               style={{
                 transform: `translate(${prevFlavour.scoopOffset?.x ?? 0}%, ${
@@ -531,7 +533,7 @@ export function SignatureFlavoursSection() {
               alt=""
               fill
               quality={95}
-              sizes="(max-width: 900px) 36vw, 27vw"
+              sizes="(max-width: 767px) 32vw, (max-width: 900px) 36vw, 27vw"
               className="pointer-events-none object-contain"
               style={{
                 transform: `translate(${nextFlavour.scoopOffset?.x ?? 0}%, ${

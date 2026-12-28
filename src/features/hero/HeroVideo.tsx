@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface HeroVideoProps {
@@ -21,6 +21,15 @@ export function HeroVideo({ sectionRef }: HeroVideoProps) {
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isUserPaused, setIsUserPaused] = useState(false);
+  const videoVariant = useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia("(max-width: 767px)");
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => (window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop"),
+    () => null
+  );
 
   const attemptPlay = useCallback(() => {
     const video = videoRef.current;
@@ -115,23 +124,34 @@ export function HeroVideo({ sectionRef }: HeroVideoProps) {
   return (
     <div className="relative h-full w-full overflow-hidden bg-[var(--hero-deep-navy)]">
       {/* Single Poster Image: immediately visible, stays visible if autoplay fails */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/posters/hero-poster.webp"
-        alt="Baskin Robbins miniature ice cream chef preparing a Pistachio Crunch waffle cone"
-        fetchPriority="high"
-        className={`absolute inset-0 h-full w-full object-cover object-[70%_center] transition-opacity duration-500 ${
-          isVideoReady && isPlaying && !prefersReduced
-            ? "opacity-0"
-            : "opacity-100"
-        }`}
-      />
+      <picture>
+        <source
+          media="(max-width: 767px)"
+          srcSet="/assets/posters/hero-poster-mobile.webp"
+          type="image/webp"
+        />
+        <img
+          src="/assets/posters/hero-poster.webp"
+          alt="Baskin Robbins miniature ice cream chef preparing a Pistachio Crunch waffle cone"
+          fetchPriority="high"
+          className={`absolute inset-0 h-full w-full object-cover object-[70%_center] transition-opacity duration-500 ${
+            isVideoReady && isPlaying && !prefersReduced
+              ? "opacity-0"
+              : "opacity-100"
+          }`}
+        />
+      </picture>
 
-      {/* Single Shared 10-second 1080p Video (WebM primary, MP4 fallback) */}
+      {/* Single Shared 10-second Video (mobile lightweight variant on <768px, 1080p on desktop) */}
       <video
+        key={videoVariant ?? "pending"}
         ref={videoRef}
-        poster="/assets/posters/hero-poster.webp"
-        autoPlay={!prefersReduced}
+        poster={
+          videoVariant === "mobile"
+            ? "/assets/posters/hero-poster-mobile.webp"
+            : "/assets/posters/hero-poster.webp"
+        }
+        autoPlay={Boolean(videoVariant) && !prefersReduced}
         muted
         loop
         playsInline
@@ -146,8 +166,18 @@ export function HeroVideo({ sectionRef }: HeroVideoProps) {
           isVideoReady && !prefersReduced ? "opacity-100" : "opacity-0"
         }`}
       >
-        <source src="/assets/videos/Hero-1080p.webm" type="video/webm" />
-        <source src="/assets/videos/Hero-1080p.mp4" type="video/mp4" />
+        {videoVariant === "mobile" && (
+          <>
+            <source src="/assets/videos/Hero-720p.webm" type="video/webm" />
+            <source src="/assets/videos/Hero-720p.mp4" type="video/mp4" />
+          </>
+        )}
+        {videoVariant === "desktop" && (
+          <>
+            <source src="/assets/videos/Hero-1080p.webm" type="video/webm" />
+            <source src="/assets/videos/Hero-1080p.mp4" type="video/mp4" />
+          </>
+        )}
       </video>
 
       {/* Screen-reader / keyboard-only accessible motion toggle (no visible overlay) */}

@@ -102,6 +102,7 @@ export default function ScoopStory() {
   const dirRef = useRef(1);
   const isActiveRef = useRef(false);
   const isMobileRef = useRef(false);
+  const frameDirRef = useRef<"/smile/" | "/smile-mobile/">("/smile/");
   const rafRef = useRef(0);
   const cacheRef = useRef<Map<number, HTMLImageElement>>(new Map());
   const pendingRef = useRef<Set<number>>(new Set());
@@ -355,7 +356,7 @@ export default function ScoopStory() {
         pending.delete(k);
         failed.add(k);
       };
-      im.src = `/smile/${String(k).padStart(3, "0")}.webp`;
+      im.src = `${frameDirRef.current}${String(k).padStart(3, "0")}.webp`;
     }
   }, [drawFrameToCanvas, prefersReduced, syncVisualsToFrame]);
 
@@ -399,8 +400,18 @@ export default function ScoopStory() {
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
+    const mqAsset = window.matchMedia("(max-width: 767px)");
     const onMq = () => {
       isMobileRef.current = mq.matches;
+      const nextDir: "/smile/" | "/smile-mobile/" = mqAsset.matches
+        ? "/smile-mobile/"
+        : "/smile/";
+      if (frameDirRef.current !== nextDir) {
+        frameDirRef.current = nextDir;
+        cacheRef.current.clear();
+        failedRef.current.clear();
+        lastDrawnFrameRef.current = -1;
+      }
       if (stageRef.current) {
         stageTopRef.current = parseFloat(getComputedStyle(stageRef.current).top) || 68;
       }
@@ -408,6 +419,7 @@ export default function ScoopStory() {
     };
     onMq();
     mq.addEventListener("change", onMq);
+    mqAsset.addEventListener("change", onMq);
     window.addEventListener("resize", onMq, { passive: true });
     let alive = true;
     if (document.fonts?.ready) {
@@ -420,6 +432,7 @@ export default function ScoopStory() {
     return () => {
       alive = false;
       mq.removeEventListener("change", onMq);
+      mqAsset.removeEventListener("change", onMq);
       window.removeEventListener("resize", onMq);
     };
   }, [scheduleUpdate]);
