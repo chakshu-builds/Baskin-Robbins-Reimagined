@@ -1,0 +1,9 @@
+{
+  "Explore": [["Our menu","#signature-flavours"],["Bestsellers","#bestsellers"]],
+  "Play": [["Dessert Studio","#dessert-menu"],["Pick your mood","#find-your-flavour"]],
+  "About": [["Our story","#our-story"],["Store locator","#store-locator"]],
+  "backToTop":"#hero",
+  "social":[["Instagram","https://www.instagram.com/baskinrobbinsin/"],["YouTube","https://www.youtube.com/channel/UCPzRHnl96O0-HHME3GFwXKA"]],
+  "external":[["BR India privacy policy","https://baskinrobbinsindia.com/pages/privacy-policy"],["BR India terms","https://baskinrobbinsindia.com/pages/terms-of-service"]],
+  "order":"https://baskinrobbins.dotpe.in/"
+}

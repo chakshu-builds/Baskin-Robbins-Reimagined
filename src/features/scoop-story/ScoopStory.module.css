@@ -1,0 +1,611 @@
+.track {
+  position: relative;
+  height: 360svh;
+  background: #f7eedc;
+}
+
+.stickyStage {
+  position: sticky;
+  top: var(--story-nav, 68px);
+  height: calc(100svh - var(--story-nav, 68px));
+  min-height: 580px;
+  width: 100%;
+  padding: 0 5.5vw;
+  display: grid;
+  grid-template-columns: 45% 40% 15%;
+  grid-template-rows: 100%;
+  align-items: center;
+  background: radial-gradient(
+    ellipse 52% 66% at 62% 50%,
+    #f6ebd6 0%,
+    #f7eedc 52%,
+    #f8f0df 100%
+  );
+  overflow: clip;
+}
+
+.copyCol {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(11px, 1vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #081839;
+}
+
+.eyebrowLine {
+  display: inline-block;
+  width: 44px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #ed1674;
+}
+
+.heading {
+  margin: 10px 0 14px;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  word-spacing: 0.06em;
+  color: #081839;
+  font-size: clamp(54px, 7.1vw, 114px);
+}
+
+.smileWrap {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.16em;
+  padding-bottom: 0.14em;
+  color: #ed1674;
+  font-size: 1.18em;
+  line-height: 0.86;
+  transform: rotate(-5.5deg);
+}
+
+.smileUnderline {
+  position: absolute;
+  left: -3%;
+  bottom: -0.03em;
+  width: 106%;
+  height: 0.24em;
+  pointer-events: none;
+}
+
+.descSlot {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.descText {
+  margin: 0;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.45vw, 23px);
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(8, 24, 57, 0.88);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.ctaBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 276px;
+  height: 60px;
+  padding: 0 34px;
+  border-radius: 999px;
+  background: #081839;
+  color: #ffffff;
+  font-size: clamp(17px, 1.35vw, 21px);
+  font-weight: 700;
+  transition: transform 240ms ease, background-color 240ms ease, box-shadow 240ms ease;
+}
+
+.ctaBtn:hover {
+  background: #132856;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(8, 24, 57, 0.2);
+}
+
+.ctaBtn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.ctaBtn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.ctaBtn:focus-visible {
+  outline: 2px solid #ed1674;
+  outline-offset: 4px;
+}
+
+.ctaArrow {
+  transition: transform 240ms ease;
+}
+
+.ctaBtn:hover .ctaArrow {
+  transform: translateX(5px);
+}
+
+/* Centre 40%: Cone Canvas + Spotlight + Floating Ingredients */
+.coneCol {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coneStage {
+  position: relative;
+  height: min(94%, 92svh);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.coneSpotlight {
+  position: absolute;
+  left: 50%;
+  top: 32%;
+  width: 126%;
+  height: 62%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    ellipse closest-side at center,
+    rgba(247, 212, 138, 0.44) 0%,
+    rgba(253, 236, 194, 0.22) 48%,
+    transparent 88%
+  );
+  filter: blur(20px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.coneGroundShadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6%;
+  width: 50%;
+  height: 22px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse closest-side at center,
+    rgba(62, 26, 16, 0.36) 0%,
+    rgba(74, 33, 24, 0.14) 52%,
+    transparent 92%
+  );
+  filter: blur(11px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.coneTipShadow {
+  position: absolute;
+  left: 50%;
+  bottom: 3.4%;
+  width: 18%;
+  height: 8px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse closest-side at center,
+    rgba(45, 16, 8, 0.52) 0%,
+    rgba(45, 16, 8, 0.18) 55%,
+    transparent 95%
+  );
+  filter: blur(4px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Keep entire cone, drizzle, toppings & tip at 100% opacity; blend only outer edges */
+.canvasMaskWrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Keep ingredients inside product column with >= 40px clearance from timeline */
+.ingredientsLayer {
+  position: absolute;
+  inset: 0 -6%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Right 15%: Vertical Progress Timeline */
+.timelineCol {
+  position: relative;
+  z-index: 4;
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.4vh, 48px);
+}
+
+.timelineTrackLine {
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  bottom: 28px;
+  width: 2px;
+  background: rgba(237, 22, 116, 0.22);
+  transform: translateX(-50%);
+  z-index: 0;
+}
+
+.timelineTrackFill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  background: #ed1674;
+  transition: height 90ms linear;
+}
+
+.stageBtn {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  min-height: 56px;
+  border-radius: 999px;
+}
+
+.stageBtn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.stageBtn:focus-visible {
+  outline: 2px solid #ed1674;
+  outline-offset: 6px;
+}
+
+.stageCircle {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition:
+    background-color 110ms ease,
+    border-color 110ms ease,
+    color 110ms ease,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 120ms ease;
+}
+
+.stageCircleUpcoming {
+  background: #f7eedc;
+  border: 2px solid rgba(8, 24, 57, 0.22);
+  color: rgba(8, 24, 57, 0.56);
+}
+
+.stageCircleCompleted {
+  background: #f7eedc;
+  border: 2px solid #ed1674;
+  color: #ed1674;
+}
+
+.stageCircleActive {
+  background: #ed1674;
+  border: 2px solid #ed1674;
+  color: #ffffff;
+  transform: scale(1.06);
+  box-shadow: 0 8px 20px rgba(237, 22, 116, 0.28);
+}
+
+.stageLabel {
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 700;
+  color: #081839;
+  transition: color 240ms ease;
+}
+
+.stageLabelActive {
+  color: #ed1674;
+}
+
+.stageBtn:hover .stageLabel {
+  color: #ed1674;
+}
+
+/* Mobile & Tablet Layout */
+@media (max-width: 1023px) {
+  .track {
+    height: 300svh;
+  }
+
+  .stickyStage {
+    padding: 12px 5vw 16px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(220px, 1fr) auto auto;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .copyCol {
+    align-items: center;
+    order: 1;
+  }
+
+  .heading {
+    margin: 6px 0 4px;
+    font-size: clamp(38px, 9.2vw, 58px);
+  }
+
+  .descSlot,
+  .ctaDesktopWrap {
+    display: none;
+  }
+
+  .coneCol {
+    order: 2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .coneStage {
+    height: min(100%, 45svh);
+  }
+
+  .timelineCol {
+    order: 3;
+    justify-self: stretch;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+
+  .timelineList {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .timelineTrackLine {
+    left: 24px;
+    right: 24px;
+    top: 21px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    transform: none;
+  }
+
+  .timelineTrackFill {
+    height: 100% !important;
+    transition: width 90ms linear;
+  }
+
+  .stageBtn {
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+  }
+
+  .stageCircle {
+    width: 42px;
+    height: 42px;
+    font-size: 13px;
+  }
+
+  .stageLabel {
+    font-size: 13px;
+  }
+
+  .mobileFooter {
+    order: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .mobileDescSlot {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ctaBtn {
+    min-width: 220px;
+    height: 48px;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobileFooter {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .stickyStage {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+    gap: 6px;
+  }
+
+  .eyebrow {
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+
+  .eyebrowLine {
+    width: 28px;
+  }
+
+  .heading {
+    margin: 4px 0 0;
+    font-size: clamp(34px, 10.5vw, 50px);
+  }
+
+  .coneStage {
+    height: clamp(290px, 50svh, 420px);
+    max-width: 92vw;
+  }
+
+  .canvasMaskWrap {
+    -webkit-mask-image:
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 10%, #000 90%, transparent 100%),
+      linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  }
+
+  .timelineCol {
+    max-width: 100%;
+    padding-inline: 4px;
+    margin-top: 2px;
+  }
+
+  .timelineList {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    justify-items: center;
+    gap: 0;
+  }
+
+  .timelineTrackLine {
+    left: 12.5%;
+    right: 12.5%;
+    top: 22px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+    transform: none;
+  }
+
+  .stageBtn {
+    width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    gap: 5px;
+    padding: 0 2px;
+  }
+
+  .stageCircle {
+    width: 44px;
+    height: 44px;
+    font-size: 13px;
+  }
+
+  .stageLabel {
+    font-size: clamp(11px, 3.2vw, 13px);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .mobileFooter {
+    gap: 12px;
+    margin-top: 6px;
+    padding-inline: 8px;
+  }
+
+  .mobileDescSlot {
+    min-height: 44px;
+    max-width: 34ch;
+    margin-inline: auto;
+  }
+
+  .mobileDescSlot .descText {
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.38;
+    max-width: 34ch;
+  }
+
+  .ctaBtn {
+    min-width: 220px;
+    height: 48px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (max-height: 480px) {
+  .track {
+    height: auto;
+  }
+
+  .stickyStage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 580px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .descText {
+    animation: none;
+  }
+}

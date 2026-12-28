@@ -1,0 +1,135 @@
+{
+  "stage": {
+    "width": 437,
+    "height": 318
+  },
+  "photos": [
+    {
+      "id": "hero",
+      "src": "photos/hero.webp",
+      "x": 167,
+      "y": 77,
+      "w": 124,
+      "h": 172,
+      "z": 11,
+      "alt": "A double strawberry cone against the blue sky"
+    },
+    {
+      "id": "shop",
+      "src": "photos/shop.webp",
+      "x": 123,
+      "y": 0,
+      "w": 92,
+      "h": 103,
+      "z": 3,
+      "alt": "Pink ice cream parlour with a striped awning"
+    },
+    {
+      "id": "scoop",
+      "src": "photos/scoop.webp",
+      "x": 32,
+      "y": 37,
+      "w": 81,
+      "h": 80,
+      "z": 4,
+      "alt": "Scooping strawberry ice cream"
+    },
+    {
+      "id": "friends",
+      "src": "photos/friends.webp",
+      "x": 267,
+      "y": 21,
+      "w": 100,
+      "h": 90,
+      "z": 4,
+      "alt": "Friends laughing over ice cream cones"
+    },
+    {
+      "id": "mint",
+      "src": "photos/mint.webp",
+      "x": 377,
+      "y": 65,
+      "w": 60,
+      "h": 64,
+      "z": 2,
+      "alt": "Mint ice cream with chocolate chips"
+    },
+    {
+      "id": "trays",
+      "src": "photos/trays.webp",
+      "x": 0,
+      "y": 126,
+      "w": 74,
+      "h": 84,
+      "z": 2,
+      "alt": "A colourful ice cream counter"
+    },
+    {
+      "id": "shake",
+      "src": "photos/shake.webp",
+      "x": 99,
+      "y": 115,
+      "w": 58,
+      "h": 102,
+      "z": 6,
+      "alt": "Strawberry shake with whipped cream"
+    },
+    {
+      "id": "sundae",
+      "src": "photos/sundae.webp",
+      "x": 315,
+      "y": 128,
+      "w": 85,
+      "h": 86,
+      "z": 6,
+      "alt": "Hot fudge sundae topped with a cherry"
+    },
+    {
+      "id": "cups",
+      "src": "photos/cups.webp",
+      "x": 32,
+      "y": 215,
+      "w": 87,
+      "h": 81,
+      "z": 3,
+      "alt": "Two ice cream cups raised in a toast"
+    },
+    {
+      "id": "sign",
+      "src": "photos/sign.webp",
+      "x": 128,
+      "y": 239,
+      "w": 96,
+      "h": 79,
+      "z": 4,
+      "alt": "White lettering on a pink shop wall"
+    },
+    {
+      "id": "retro",
+      "src": "photos/retro.webp",
+      "x": 275,
+      "y": 214,
+      "w": 100,
+      "h": 92,
+      "z": 2,
+      "alt": "Imagined vintage parlour in black and white"
+    }
+  ],
+  "steps": [
+    {
+      "photo": "scoop",
+      "title": "Pick a scoop.",
+      "copy": "Start with strawberry, or go straight for chocolate."
+    },
+    {
+      "photo": "sundae",
+      "title": "Add a little extra.",
+      "copy": "A ribbon of fudge, a cloud of cream, a cherry on top."
+    },
+    {
+      "photo": "cups",
+      "title": "Share the moment.",
+      "copy": "Two cups, two flavours. Trade a bite?"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+:root {
+  /* === BRAND COLOUR PALETTE (Provisional + Mockup-Aligned) === */
+  --br-pink: #f04e98;
+  --br-pink-hover: #dc3a85;
+  --br-chocolate: #4a2118;
+  --br-dark-cocoa: #2a120b;
+  --br-vanilla: #fff5e7;
+  --br-strawberry: #ffd5e6;
+  --br-blue: #005daa;
+  --br-navy: #142758;
+  --br-midnight: #08122e;
+  --br-white: #ffffff;
+  --br-pistachio: #dce8bc;
+  --br-pistachio-tint: #e8f3dc;
+  --br-mango: #ffd36a;
+  --br-lavender: #dcccf5;
+  --br-caramel: #d99b68;
+
+  /* === HERO SECTION COLOUR TOKENS (Sampled from Desktop.png) === */
+  --hero-midnight: #031332;
+  --hero-deep-navy: #020d29;
+  --hero-shadow: #000a21;
+  --hero-cream: #fff3df;
+  --hero-pink: #ff5796;
+  --hero-cta: #ff007f;
+  --hero-cta-hover: #e90070;
+  --hero-divider: rgba(255, 255, 255, 0.24);
+
+  /* === SEMANTIC SURFACE & TEXT DEFAULTS === */
+  --surface-primary: var(--br-vanilla);
+  --surface-dark: var(--br-midnight);
+  --text-primary: var(--br-navy);
+  --text-on-dark: var(--br-vanilla);
+  --border-subtle: rgba(20, 39, 88, 0.14);
+  --border-subtle-dark: rgba(255, 245, 231, 0.18);
+
+  /* === FLUID TYPOGRAPHY SCALE === */
+  --text-hero: clamp(3.25rem, 8vw + 1rem, 9.5rem);
+  --text-display: clamp(2.75rem, 5.8vw + 0.75rem, 7.25rem);
+  --text-h2: clamp(2rem, 3.2vw + 0.6rem, 4.25rem);
+  --text-product: clamp(1.5rem, 2vw + 0.5rem, 2.875rem);
+  --text-body: clamp(1rem, 0.35vw + 0.9rem, 1.25rem);
+  --text-nav: clamp(0.9375rem, 0.15vw + 0.9rem, 1.0625rem);
+  --text-btn: clamp(0.9375rem, 0.2vw + 0.88rem, 1.125rem);
+  --text-label: clamp(0.75rem, 0.15vw + 0.7rem, 0.875rem);
+
+  /* === LAYOUT & SPACING TOKENS === */
+  --max-content-width: 1600px;
+  --gutter-x: clamp(1.25rem, 5.5vw, 5.5rem);
+  --grid-gap: clamp(1rem, 2vw, 2rem);
+  --space-section-sm: clamp(3.5rem, 6vw, 6rem);
+  --space-section-md: clamp(5rem, 8.5vw, 8.5rem);
+  --space-section-lg: clamp(6.5rem, 11vw, 11rem);
+
+  /* === BORDER RADII === */
+  --radius-pill: 9999px;
+  --radius-card: clamp(1.25rem, 2vw, 2rem);
+  --radius-sm: 0.75rem;
+
+  /* === MOTION TIMINGS === */
+  --ease-power3-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-power4-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --duration-micro: 240ms;
+  --duration-btn: 320ms;
+}
+
+@theme inline {
+  --font-display: var(--font-fredoka), "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-hero: var(--font-lilita), "Lilita One", var(--font-fredoka), ui-rounded, sans-serif;
+  --font-serif-editorial: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-script: var(--font-caveat), "Caveat", cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+/* Display typography helpers */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hero {
+  font-family: var(--font-lilita), "Lilita One", var(--font-fredoka), ui-rounded, sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+/* Focus ring accessibility */
+:focus-visible {
+  outline: 2px solid var(--br-pink);
+  outline-offset: 3px;
+}
+
+/* Reduced motion safeguard */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

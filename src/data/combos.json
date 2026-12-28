@@ -1,0 +1,5 @@
+[
+  {"id":"sundae-dates","title":"Sundae Dates","copy":"Two sundaes. One sweet plan.","cta":"Explore duo","items":[{"name":"Chocolate Brownie Sundae","image":"products/chocolate-sundae.webp"},{"name":"Strawberry Sundae","image":"products/strawberry-sundae.webp"}],"accents":["ingredients/brownie.webp","ingredients/strawberry-half.webp"]},
+  {"id":"family-night","title":"Family Night","cta":"View combo","items":[{"name":"Mint Chocolate Chip","image":"products/Mint-Chocolate-Chip.webp"},{"name":"Mississippi Mud","image":"products/Mississippi-Mud.webp"}],"accents":["ingredients/mint-leaf.webp","ingredients/chocolate-shard.webp"]},
+  {"id":"shake-break","title":"Shake Break","cta":"View combo","items":[{"name":"Mango Shake","image":"products/mango-shake.webp"},{"name":"Strawberry Shake","image":"products/strawberry-shake.webp"}],"accents":["ingredients/mango-cube.webp","ingredients/strawberry.webp"]}
+]
