@@ -15,6 +15,10 @@
 
 An independent, frontend-focused redesign concept for Baskin Robbins India built with Next.js App Router, TypeScript, Tailwind CSS, GSAP, Lenis, Zustand, and Leaflet. The project combines editorial food photography, scroll-choreographed storytelling, and a layered image-based dessert builder in a responsive single-page experience.
 
+## Live Demo
+
+- **Production:** [https://baskin-robbins-reimagined-three.vercel.app/](https://baskin-robbins-reimagined-three.vercel.app/)
+
 ---
 
 ## Key Features

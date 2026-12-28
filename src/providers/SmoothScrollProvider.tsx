@@ -29,8 +29,10 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     }
 
     const lenis = new Lenis({
+      autoRaf: false,
       lerp: LENIS_CONFIG.lerp,
       smoothWheel: LENIS_CONFIG.smoothWheel,
+      syncTouch: false,
       wheelMultiplier: LENIS_CONFIG.wheelMultiplier,
       touchMultiplier: LENIS_CONFIG.touchMultiplier,
     });
@@ -44,9 +46,27 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
 
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    gsap.ticker.lagSmoothing(500, 33);
+
+    const handleVisibility = () => {
+      if (!document.hidden) {
+        lenis.resize();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    let active = true;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!active) return;
+        lenis.resize();
+        ScrollTrigger.refresh();
+      });
+    }
 
     return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", handleVisibility);
       gsap.ticker.remove(tick);
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();

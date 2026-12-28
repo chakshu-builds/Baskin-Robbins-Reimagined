@@ -11,6 +11,7 @@ import {
 import { ensureGsapRegistered, gsap } from "@/lib/gsap";
 import { GSAP_EASES } from "@/lib/motion-config";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { getLenisInstance } from "@/lib/lenis";
 import { NavLogo } from "@/components/navigation/NavLogo";
 
 interface MobileMenuProps {
@@ -41,6 +42,8 @@ export function MobileMenu({
     const previousOverflow = document.body.style.overflow;
     const returnFocusEl = returnFocusRef.current;
     document.body.style.overflow = "hidden";
+    const lenis = getLenisInstance();
+    lenis?.stop();
 
     const focusTimer = window.setTimeout(() => {
       closeButtonRef.current?.focus();
@@ -112,6 +115,7 @@ export function MobileMenu({
       ctx?.revert();
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
+      lenis?.start();
       window.removeEventListener("keydown", handleKeyDown);
       returnFocusEl?.focus();
     };

@@ -62,37 +62,55 @@ const fraunces = localFont({
   display: "swap",
 });
 
+const PRODUCTION_ORIGIN = "https://baskin-robbins-reimagined-three.vercel.app";
+
 const rawSiteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined);
+    : PRODUCTION_ORIGIN);
+
+const siteUrl = rawSiteUrl.replace(/\/+$/, "");
+const ogImageUrl = `${siteUrl}/images/social/opengraph-image.jpg`;
+const siteTitle = "Baskin Robbins — Reimagined";
+const siteDescription =
+  "Explore signature flavours, discover your favourites and build your own dessert in this interactive, unofficial Baskin Robbins redesign.";
 
 export const metadata: Metadata = {
-  ...(rawSiteUrl ? { metadataBase: new URL(rawSiteUrl) } : {}),
-  title: "Baskin Robbins — Reimagined",
-  description:
-    "Explore signature flavours, discover your favourites and build your own dessert in this interactive, unofficial Baskin Robbins redesign.",
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Baskin Robbins — Reimagined",
-    description:
-      "Explore signature flavours, discover your favourites and create your own dessert in this interactive Baskin Robbins redesign.",
+    title: siteTitle,
+    description: siteDescription,
     type: "website",
+    siteName: siteTitle,
+    url: siteUrl,
+    locale: "en_IN",
     images: [
       {
-        url: "/images/social/opengraph-image.jpg",
+        url: ogImageUrl,
+        secureUrl: ogImageUrl,
+        type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "Baskin Robbins — Reimagined",
+        alt: siteTitle,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Baskin Robbins — Reimagined",
-    description:
-      "Explore signature flavours, discover your favourites and create your own dessert in this interactive Baskin Robbins redesign.",
-    images: ["/images/social/opengraph-image.jpg"],
+    title: siteTitle,
+    description: siteDescription,
+    images: [
+      {
+        url: ogImageUrl,
+        alt: siteTitle,
+      },
+    ],
   },
 };
 

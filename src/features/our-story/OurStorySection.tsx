@@ -83,6 +83,18 @@ export function OurStorySection() {
     let isDesktop = isDesktopQuery.matches;
     let items: ItemRuntime[] = activeStage ? buildItems(activeStage, isDesktop) : [];
 
+    // Cache viewport & stage dimensions to prevent forced layout reads per frame
+    let cachedVw = window.innerWidth || 1440;
+    let cachedVh = window.innerHeight || 900;
+    let cachedStageW = activeStage?.clientWidth || (isDesktop ? 1200 : 360);
+    let cachedStageH = activeStage?.clientHeight || (isDesktop ? 640 : 410);
+    const updateDims = () => {
+      cachedVw = window.innerWidth || 1440;
+      cachedVh = window.innerHeight || 900;
+      cachedStageW = activeStage?.clientWidth || (isDesktop ? 1200 : 360);
+      cachedStageH = activeStage?.clientHeight || (isDesktop ? 640 : 410);
+    };
+
     let hoveredId: StoryPhotoId | null = null;
     let pointerTargetX = 0;
     let pointerTargetY = 0;
@@ -109,10 +121,10 @@ export function OurStorySection() {
       if (!activeStage || items.length === 0) return;
 
       const now = performance.now();
-      const vw = window.innerWidth || 1440;
-      const vh = window.innerHeight || 900;
-      const stageW = activeStage.clientWidth || (isDesktop ? 1200 : 360);
-      const stageH = activeStage.clientHeight || (isDesktop ? 640 : 410);
+      const vw = cachedVw;
+      const vh = cachedVh;
+      const stageW = cachedStageW;
+      const stageH = cachedStageH;
       const isTablet = isDesktop && vw < 1024;
       const tabletClamp = isTablet ? 0.82 : 1;
 
@@ -430,9 +442,15 @@ export function OurStorySection() {
       activeStage = isDesktop ? desktopStageRef.current : mobileStageRef.current;
       items = activeStage ? buildItems(activeStage, isDesktop) : [];
       hoveredId = null;
+      updateDims();
       cleanupStageListeners = attachStageListeners(activeStage);
       renderFrame(0, true);
     };
+
+    const stageRo = new ResizeObserver(updateDims);
+    if (desktopStageRef.current) stageRo.observe(desktopStageRef.current);
+    if (mobileStageRef.current) stageRo.observe(mobileStageRef.current);
+    window.addEventListener("resize", updateDims, { passive: true });
 
     isDesktopQuery.addEventListener("change", onBreakpointChange);
 
@@ -471,6 +489,8 @@ export function OurStorySection() {
     return () => {
       stopLoop();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("resize", updateDims);
+      stageRo.disconnect();
       observer.disconnect();
       cleanupStageListeners();
       isDesktopQuery.removeEventListener("change", onBreakpointChange);

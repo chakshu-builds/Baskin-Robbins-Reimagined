@@ -135,7 +135,7 @@ export function HeroVideo({ sectionRef }: HeroVideoProps) {
         muted
         loop
         playsInline
-        preload="auto"
+        preload="metadata"
         onLoadedData={() => setIsVideoReady(true)}
         onPlaying={() => {
           setIsVideoReady(true);

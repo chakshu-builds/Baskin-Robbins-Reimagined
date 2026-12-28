@@ -52,7 +52,7 @@ const STAGES: ConeStage[] = [
 ];
 
 const TOTAL_FRAMES = 192;
-const MAX_CACHE_RADIUS = 18;
+const MAX_CACHE_RADIUS = 30;
 
 function getStageForFrame(frame: number): number {
   if (frame < 48) return 0;
@@ -235,9 +235,13 @@ export default function ScoopStory() {
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const targetW = Math.round(720 * dpr);
-      const targetH = Math.round(1280 * dpr);
+      const rawDpr = window.devicePixelRatio || 1;
+      const dpr = isMobileRef.current
+        ? Math.min(rawDpr, 1.5)
+        : Math.min(rawDpr, 2);
+      const cssW = canvas.clientWidth || 360;
+      const targetW = Math.min(720, Math.max(240, Math.round(cssW * dpr)));
+      const targetH = Math.round((targetW * 16) / 9);
       if (canvas.width !== targetW || canvas.height !== targetH) {
         canvas.width = targetW;
         canvas.height = targetH;
@@ -300,7 +304,7 @@ export default function ScoopStory() {
     }
 
     for (const k of queue) {
-      if (pending.size >= 4) break;
+      if (pending.size >= 6) break;
       if (k < 0 || k >= TOTAL_FRAMES || cache.has(k) || pending.has(k) || failed.has(k)) {
         continue;
       }
